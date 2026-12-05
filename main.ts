@@ -26,7 +26,7 @@ import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
-  "Di tepi sungai kecil di belakang pasar, Bima (9) melipat perahu kertas dari struk belanja dan menulis di layarnya: 'Pulang sebelum hujan.' Ia menghanyutkannya tiap sore untuk ayahnya, nelayan yang sudah sebulan tak pulang. Tetangga tertawa — sungai itu bermuara ke got, bukan laut. Bima tetap melipat, kini dari kertas minyak bekas gorengan agar tak cepat tenggelam. Sore ketiga, hujan turun deras; perahu-perahu kecil itu berjejer di arus, layarnya menyala diterpa lampu pasar. Dari seberang, seorang pria basah kuyup memungut satu perahu, membacanya, lalu berlari menyeberangi jembatan bambu sambil memanggil nama Bima. Ayahnya pulang bukan lewat laut — perahunya karam dan ia terdampar di kampung seberang, menunggu jembatan diperbaiki. Malam itu, perahu terakhir tak dihanyutkan: Bima melipatnya jadi bintang dan menggantungnya di atas pintu.";
+  "Di tepi sungai kecil di belakang pasar, Bima (9) melipat perahu kertas dari struk belanja dan menulis di layarnya: 'Pulang sebelum hujan.' Ia menghanyutkannya tiap sore untuk ayahnya, nelayan yang sudah sebulan tak pulang. Tetangga tertawa — sungai itu bermuara ke got, bukan laut. Bima tetap melipat, kini dari kertas minyak bekas gorengan agar tak cepat tenggelam. Sore keempat puluh, hujan turun deras; perahu-perahu kecil itu berjejer di arus, layarnya menyala diterpa lampu pasar. Dari seberang, seorang pria basah kuyup memungut satu perahu, membacanya, lalu berlari menyeberangi jembatan bambu sambil memanggil nama Bima. Ayahnya pulang bukan lewat laut — perahunya karam dan ia terdampar di kampung seberang, menunggu jembatan diperbaiki. Malam itu, perahu terakhir tak dihanyutkan: Bima melipatnya jadi bintang dan menggantungnya di atas pintu.";
 
 const GATE_MAX_CHARS = 1000;
 
@@ -35,7 +35,9 @@ function graphemeCount(text: string): number {
 }
 
 function sentenceCount(text: string): number {
-  return (text.match(/[.!?]+(?=\s|$)/g) ?? []).length;
+  // Count terminators even when a closing quote follows them, so the quoted
+  // sail text ('Pulang sebelum hujan.') counts as the sentence it is.
+  return (text.match(/[.!?]+(?=['"’”]?\s|['"’”]?$)/g) ?? []).length;
 }
 
 function validate(text: string): string[] {
@@ -73,6 +75,10 @@ function selfTest(): void {
       ENTRY + " " + "Bima melipat perahu lagi di tepi sungai saat hujan. ".repeat(12),
     ],
     ["too few sentences", "Bima melipat perahu kertas di sungai. Hujan turun."],
+    [
+      "anchors but no ending beat",
+      "Bima melipat perahu kertas di sungai. Hujan turun deras. Ia menyeberangi jembatan bambu. Lalu ia pulang begitu saja.",
+    ],
     [
       "missing anchors",
       "Seorang anak menunggu ayahnya pulang. Ia menunggu setiap hari. Akhirnya ayahnya pulang. Mereka bahagia selamanya.",
